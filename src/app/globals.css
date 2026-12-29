@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+/* ============================================================================
+ * M1 Footwear — Design System Tokens (Luxury Editorial Commerce)
+ * Background: Off-white #F4F1EA
+ * Primary Ink: Charcoal #151515
+ * Accent: Deep Oxblood #6E262C
+ * Aesthetic: Minimalis, editorial asimetris, whitespace luas, radius tegas.
+ * ============================================================================ */
+
+:root {
+  /* Surfaces */
+  --color-bg: #f4f1ea;
+  --color-surface: #fbf9f5;
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #e8e2d7;
+  --color-surface-inverse: #151515;
+
+  /* Ink */
+  --color-ink: #151515;
+  --color-ink-muted: #524e48;
+  --color-ink-subtle: #69635b;
+  --color-ink-inverse: #f4f1ea;
+  --color-ink-inverse-muted: #c9c2b6;
+
+  /* Accent — Deep Oxblood */
+  --color-accent: #6e262c;
+  --color-accent-hover: #561c21;
+  --color-accent-soft: #efe5e6;
+  --color-accent-ink: #f4f1ea;
+
+  /* Borders & Hairlines */
+  --color-border: #d5cec2;
+  --color-border-muted: #e3ddd2;
+  --color-border-strong: #151515;
+
+  /* Semantic Status (high contrast on #F4F1EA) */
+  --color-success: #1b4d38;
+  --color-success-soft: #e3ece7;
+  --color-warning: #7a4e0c;
+  --color-warning-soft: #f2eadc;
+  --color-danger: #851d25;
+  --color-danger-soft: #f3e3e4;
+
+  /* Typography */
+  --font-serif-editorial: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans-editorial: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Fluid Editorial Type Scale */
+  --text-display: clamp(2.5rem, 6vw, 4.75rem);
+  --text-h1: clamp(2.1rem, 4.5vw, 3.75rem);
+  --text-h2: clamp(1.65rem, 3vw, 2.5rem);
+  --text-h3: clamp(1.25rem, 2vw, 1.6rem);
+  --text-lead: clamp(1rem, 1.4vw, 1.125rem);
+
+  /* Spacing & Layout */
+  --header-height: 4.25rem;
+  --container-max: 90rem;
+  --section-space-y: clamp(3.5rem, 7vw, 6.5rem);
+
+  /* Radii — restrained editorial geometry */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  /* Subtle elevation */
+  --shadow-subtle: 0 1px 2px rgba(21, 21, 21, 0.05);
+  --shadow-drawer: -12px 0 36px rgba(21, 21, 21, 0.14);
+  --shadow-modal: 0 24px 60px rgba(21, 21, 21, 0.18);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 420ms;
+}
+
+@theme inline {
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-ink);
+  --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-surface-inverse: var(--color-surface-inverse);
+  --color-muted: var(--color-ink-muted);
+  --color-subtle: var(--color-ink-subtle);
+  --color-inverse: var(--color-ink-inverse);
+  --color-inverse-muted: var(--color-ink-inverse-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-border: var(--color-border);
+  --color-border-muted: var(--color-border-muted);
+  --color-border-strong: var(--color-border-strong);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --font-serif: var(--font-serif-editorial);
+  --font-sans: var(--font-sans-editorial);
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans-editorial);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* Selection editorial tint */
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* Consistent accessible keyboard focus indicator */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Editorial underline hover transition */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) var(--ease-editorial);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.m1-scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.m1-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Shimmer for loading skeletons */
+@keyframes m1-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.m1-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    #f1ece3 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: m1-shimmer 1.6s ease-in-out infinite;
+}
+
+.m1-reveal-pending {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.m1-reveal-visible {
+  animation: m1-reveal-up 480ms var(--ease-editorial) both;
+}
+
+.m1-reveal-visible > .grid > * {
+  animation: m1-reveal-up 480ms var(--ease-editorial) both;
+}
+
+.m1-reveal-visible > .grid > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.m1-reveal-visible > .grid > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.m1-reveal-visible > .grid > :nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.m1-reveal-visible > .grid > :nth-child(5) {
+  animation-delay: 180ms;
+}
+
+@keyframes m1-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m1-tilt-card {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+    transform-style: preserve-3d;
+    transition: transform 220ms var(--ease-editorial);
+    will-change: transform;
+  }
+
+  .m1-product-card-image {
+    transition: transform 500ms var(--ease-editorial), opacity 420ms var(--ease-editorial);
+  }
+
+  .m1-product-card:hover .m1-product-card-image,
+  .m1-product-card:focus-within .m1-product-card-image {
+    transform: scale(1.025);
+  }
+}
+
+button:not(:disabled),
+a[class*="cursor-pointer"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):active,
+a[class*="cursor-pointer"]:active {
+  transform: scale(0.98);
+}
+
+/* Hormati preferensi pengurangan gerak */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .m1-reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}

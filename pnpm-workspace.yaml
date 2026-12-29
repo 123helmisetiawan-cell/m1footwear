@@ -1,0 +1,6 @@
+nodeLinker: hoisted
+packageImportMethod: copy
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - esbuild
+  - prisma
