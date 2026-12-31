@@ -9,6 +9,7 @@ import {
   ExploreIcon,
   HeartIcon,
   HomeIcon,
+  MenuIcon,
   UserIcon,
 } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { label: "Favorit", href: UTILITY_NAV_LINKS.wishlist.href, icon: HeartIcon },
   { label: "Tas", href: "/keranjang", icon: BagIcon },
   { label: "Akun", href: UTILITY_NAV_LINKS.account.href, icon: UserIcon },
+  { label: "Tentang", href: "/tentang", icon: MenuIcon },
 ] as const;
 
 function isActiveRoute(href: string, pathname: string): boolean {
@@ -34,6 +36,9 @@ function isActiveRoute(href: string, pathname: string): boolean {
       (route) => pathname === route || pathname.startsWith(`${route}/`)
     );
   }
+  if (href === "/tentang") {
+    return pathname === "/tentang";
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -46,7 +51,7 @@ export function MobileBottomNav() {
       aria-label="Navigasi bawah"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(21,21,21,0.06)] backdrop-blur-md lg:hidden"
     >
-      <ul className="mx-auto grid min-h-[3.75rem] max-w-lg grid-cols-5 items-stretch px-1">
+      <ul className="mx-auto grid min-h-[3.75rem] max-w-lg grid-cols-6 items-stretch px-1">
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
           const active = isActiveRoute(href, pathname);
           const isBag = label === "Tas";

@@ -26,8 +26,7 @@ export default function AkunPage() {
 
   const handleSignOut = async () => {
     await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    window.location.href = "/";
   };
 
   if (isPending) {

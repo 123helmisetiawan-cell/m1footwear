@@ -150,12 +150,11 @@ export default function FaqPage() {
       <section className="mt-10 border border-border bg-surface p-5 sm:mt-12 sm:p-6">
         <h2 className="font-serif text-2xl font-medium text-foreground">Kontak layanan pelanggan</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Untuk pertanyaan pesanan atau kendala layanan, hubungi{" "}
-          <strong>[Email resmi layanan pelanggan]</strong>. Sertakan nomor pesanan bila ada;
-          jangan sertakan kata sandi atau data pembayaran rahasia.
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-subtle">
-          Jam operasional dan target waktu respons: <strong>[Jam layanan dan target respons]</strong>.
+          Untuk status pesanan, gunakan{" "}
+          <Link className="underline underline-offset-2 hover:text-foreground" href="/lacak-pesanan">
+            halaman Lacak Pesanan
+          </Link>{" "}
+          atau riwayat pada akun Anda. Kanal kontak layanan pelanggan belum tersedia.
         </p>
       </section>
     </Container>

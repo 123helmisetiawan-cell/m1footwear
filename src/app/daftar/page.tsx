@@ -7,14 +7,15 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Checkbox, Field, Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useToast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100),
+  name: z.string().trim().min(1, "Nama wajib diisi.").max(100),
   email: z.string().trim().email("Format email tidak valid."),
-  password: z.string().min(10, "Kata sandi minimal 10 karakter.").max(128),
+  password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(128),
   consent: z.literal(true, {
     message: "Anda harus menyetujui Kebijakan Privasi & Syarat Ketentuan.",
   }),
@@ -102,11 +103,10 @@ export default function DaftarPage() {
           id="reg-password"
           label="Kata Sandi"
           required
-          hint="Minimal 10 karakter."
+          hint="Minimal 8 karakter."
         >
-          <Input
+          <PasswordInput
             id="reg-password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

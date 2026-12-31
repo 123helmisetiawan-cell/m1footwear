@@ -38,7 +38,7 @@ export default function DesignSystemPage() {
       <div className="mt-6">
         <SectionHeading
           as="h1"
-          eyebrow="Tahap 2 — Luxury Editorial Commerce"
+          eyebrow="Dokumentasi Antarmuka"
           title="M1 Design System"
           lead="Seluruh komponen dibangun berbasis design tokens, sudut tegas, whitespace luas, navigasi keyboard, dan dukungan prefers-reduced-motion."
         />

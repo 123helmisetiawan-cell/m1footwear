@@ -68,6 +68,11 @@ export function CartPageClient() {
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-12">
       <div className="lg:col-span-8">
+        <div className="mb-4 flex justify-end">
+          <ButtonLink href="/katalog" variant="secondary" size="sm">
+            Lanjut Belanja
+          </ButtonLink>
+        </div>
         <ul className="divide-y divide-border border-y border-border">
           {cart.items.map((item) => (
             <li
@@ -109,19 +114,22 @@ export function CartPageClient() {
                 <div className="inline-flex items-center border border-border bg-surface">
                   <button
                     type="button"
-                    aria-label="Kurangi jumlah"
+                    aria-label={`Kurangi jumlah ${item.productName}`}
                     disabled={busyId === item.id}
                     onClick={() => void handleQtyChange(item.id, item.quantity - 1)}
                     className="h-9 w-9 cursor-pointer text-sm hover:bg-surface-muted disabled:opacity-40"
                   >
                     −
                   </button>
-                  <span className="min-w-9 text-center text-xs font-medium tabular-nums">
+                  <span
+                    aria-live="polite"
+                    className="min-w-9 text-center text-xs font-medium tabular-nums"
+                  >
                     {item.quantity}
                   </span>
                   <button
                     type="button"
-                    aria-label="Tambah jumlah"
+                    aria-label={`Tambah jumlah ${item.productName}`}
                     disabled={
                       busyId === item.id || item.quantity >= item.availableStock
                     }
@@ -132,7 +140,10 @@ export function CartPageClient() {
                   </button>
                 </div>
 
-                <p className="min-w-24 text-right text-sm font-medium text-foreground tabular-nums">
+                <p
+                  aria-live="polite"
+                  className="min-w-24 text-right text-sm font-medium text-foreground tabular-nums"
+                >
                   {formatIdr(item.lineTotalIdr)}
                 </p>
 

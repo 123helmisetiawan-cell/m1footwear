@@ -8,6 +8,7 @@ import { useCart } from "@/components/cart/cart-context";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Field, Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useToast } from "@/components/ui/toast";
 import { authClient, useSession } from "@/lib/auth-client";
@@ -16,7 +17,7 @@ export default function MasukPage() {
   const router = useRouter();
   const { refresh } = useCart();
   const { notify } = useToast();
-  const { data: existingSession, isPending: sessionPending } = useSession();
+  const { data: existingSession, isPending: sessionPending, refetch: refetchSession } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,12 +45,15 @@ export default function MasukPage() {
         password,
       });
 
-      if (res.error) {
-        setError(res.error.message ?? "Email atau kata sandi tidak sesuai.");
-        return;
-      }
+       if (res.error) {
+         setError(res.error.message ?? "Email atau kata sandi tidak sesuai.");
+         return;
+       }
 
-      // Gabungkan keranjang tamu ke keranjang akun secara otomatis
+       // Sinkronkan sesi client setelah sign-in agar cookie terbaca
+       await refetchSession();
+
+       // Gabungkan keranjang tamu ke keranjang akun secara otomatis
       try {
         const mergeRes = await fetch("/api/cart/merge", { method: "POST" });
         if (mergeRes.ok) {
@@ -76,7 +80,7 @@ export default function MasukPage() {
       await refresh();
       let isAdmin = false;
       try {
-        const sessionRes = await fetch("/api/admin/session", { cache: "no-store" });
+         const sessionRes = await fetch("/api/admin/session", { cache: "no-store", credentials: "include" });
         const sessionData = (await sessionRes.json()) as {
           isAdmin?: boolean;
           roleKey?: "ADMIN" | "SUPER_ADMIN" | "CUSTOMER";
@@ -119,14 +123,13 @@ export default function MasukPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@domain.com"
+            placeholder="Alamat email Anda"
           />
         </Field>
 
         <Field id="login-password" label="Kata Sandi" required>
-          <Input
+          <PasswordInput
             id="login-password"
-            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

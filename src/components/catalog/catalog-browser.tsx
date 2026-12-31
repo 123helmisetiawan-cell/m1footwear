@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
+import { GsapReveal } from "@/components/motion/gsap-reveal";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -440,11 +441,13 @@ export function CatalogBrowser({
             />
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3">
-            {result.items.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <GsapReveal className="mt-6">
+            <div className="m1-stagger grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3">
+              {result.items.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </GsapReveal>
         )}
 
         {/* Pagination */}

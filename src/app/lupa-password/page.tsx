@@ -61,7 +61,7 @@ export default function LupaPasswordPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@domain.com"
+            placeholder="Alamat email Anda"
           />
         </Field>
 

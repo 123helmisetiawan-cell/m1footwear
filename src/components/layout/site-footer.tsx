@@ -85,8 +85,18 @@ export function SiteFooter() {
               {BRAND_META.name}
             </p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-inverse-muted">
-              {BRAND_META.tagline} Rentang koleksi {BRAND_META.priceRangeLabel}.
+              Jelajahi koleksi sepatu M1 Footwear melalui katalog dan informasi produk yang tersedia.
             </p>
+            <address className="mt-3 max-w-sm not-italic text-xs leading-relaxed text-inverse-muted">
+              Wonosobo, Jawa Tengah, Indonesia
+              <br />
+              <a
+                href="mailto:m1footwear@gmail.com"
+                className="underline underline-offset-2 transition-colors hover:text-inverse"
+              >
+                m1footwear@gmail.com
+              </a>
+            </address>
 
             <form
               onSubmit={handleSubmit}
@@ -113,7 +123,7 @@ export function SiteFooter() {
                     setEmail(event.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="nama@domain.com"
+                  placeholder="Alamat email Anda"
                   autoComplete="email"
                   hasError={Boolean(error)}
                 />
@@ -192,7 +202,7 @@ export function SiteFooter() {
         <div className="mt-14 flex flex-col gap-3 border-t border-inverse/20 pt-6 text-xs text-inverse-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {BRAND_META.fullName}. Seluruh hak dilindungi.</p>
           <p className="tracking-wide">
-            {BRAND_META.country} · Rupiah ({BRAND_META.currency})
+            {BRAND_META.locale} · Rupiah ({BRAND_META.currency})
           </p>
         </div>
       </div>

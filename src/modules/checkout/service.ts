@@ -461,42 +461,45 @@ export async function createCheckoutOrder(
   let paymentNote: string | undefined;
 
   if (getIntegrationReadiness(env).midtrans) {
-    try {
-      const customerEmail =
-        normalizedGuestEmail ??
-        (input.actorUserId
-          ? (
-              await prisma.user.findUnique({
-                where: { id: input.actorUserId },
-                select: { email: true },
-              })
-            )?.email
-          : null) ??
-        "customer@example.com";
+    const customerEmail = input.actorUserId
+      ? (await prisma.user.findUnique({
+          where: { id: input.actorUserId },
+          select: { email: true },
+        }))?.email
+      : normalizedGuestEmail;
 
-      const snap = await createMidtransSnapTransaction({
+    if (!customerEmail) {
+      logger.error("Email pelanggan tidak tersedia untuk membuat transaksi Midtrans.", {
         orderNumber: createdOrder.orderNumber,
-        grossAmountIdr: createdOrder.totalIdr,
-        customerName: input.shipping.recipientName,
-        customerEmail,
-        customerPhone: input.shipping.recipientPhone,
-        expiryMinutes: ttlMinutes,
-      });
-
-      snapToken = snap.token;
-      redirectUrl = snap.redirectUrl;
-
-      await prisma.payment.update({
-        where: { providerOrderId: createdOrder.orderNumber },
-        data: { snapToken, redirectUrl },
-      });
-    } catch (error) {
-      logger.error("Gagal membuat token Midtrans Snap.", {
-        orderNumber: createdOrder.orderNumber,
-        error: error instanceof MidtransServiceError ? error.message : String(error),
       });
       paymentNote =
-        "Pesanan dan reservasi stok berhasil dibuat, tetapi token Midtrans gagal dibuat. Silakan coba ulang pembayaran.";
+        "Pesanan berhasil dibuat, tetapi email akun tidak tersedia sehingga pembayaran belum dapat dilanjutkan.";
+    } else {
+      try {
+        const snap = await createMidtransSnapTransaction({
+          orderNumber: createdOrder.orderNumber,
+          grossAmountIdr: createdOrder.totalIdr,
+          customerName: input.shipping.recipientName,
+          customerEmail,
+          customerPhone: input.shipping.recipientPhone,
+          expiryMinutes: ttlMinutes,
+        });
+
+        snapToken = snap.token;
+        redirectUrl = snap.redirectUrl;
+
+        await prisma.payment.update({
+          where: { providerOrderId: createdOrder.orderNumber },
+          data: { snapToken, redirectUrl },
+        });
+      } catch (error) {
+        logger.error("Gagal membuat token Midtrans Snap.", {
+          orderNumber: createdOrder.orderNumber,
+          error: error instanceof MidtransServiceError ? error.message : String(error),
+        });
+        paymentNote =
+          "Pesanan dan reservasi stok berhasil dibuat, tetapi token Midtrans gagal dibuat. Silakan coba ulang pembayaran.";
+      }
     }
   } else {
     paymentNote =

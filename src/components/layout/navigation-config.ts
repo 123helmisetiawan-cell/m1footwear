@@ -12,15 +12,12 @@ export interface FooterColumn {
 export const BRAND_META = {
   name: "M1",
   fullName: "M1 Footwear",
-  tagline: "Siluet minimalis. Konstruksi disiplin. Dirancang di Indonesia.",
   currency: "IDR",
   locale: "Bahasa Indonesia",
-  country: "Indonesia",
-  priceRangeLabel: "Rp 200.000 – Rp 500.000",
 } as const;
 
 export const ANNOUNCEMENT_TEXT =
-  "M1 Footwear · Ukuran EU 39–44";
+  "M1 Footwear · Jelajahi katalog";
 
 export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "Beranda", href: "/" },
@@ -29,6 +26,7 @@ export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "Formal", href: "/katalog?kategori=formal" },
   { label: "Running", href: "/katalog?kategori=running" },
   { label: "Panduan Ukuran", href: "/panduan-ukuran" },
+  { label: "Tentang", href: "/tentang" },
 ];
 
 export const SEARCH_QUICK_CATEGORIES: readonly NavLinkItem[] = [
@@ -81,6 +79,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Kebijakan Privasi", href: "/kebijakan-privasi" },
       { label: "Syarat & Ketentuan", href: "/syarat-ketentuan" },
+      { label: "Tentang Kelompok", href: "/tentang" },
     ],
   },
 ];

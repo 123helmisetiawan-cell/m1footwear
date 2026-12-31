@@ -157,15 +157,6 @@ body {
   transform: scaleX(1);
 }
 
-.m1-scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.m1-scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-
 /* Shimmer for loading skeletons */
 @keyframes m1-shimmer {
   0% {
@@ -196,24 +187,36 @@ body {
   animation: m1-reveal-up 480ms var(--ease-editorial) both;
 }
 
-.m1-reveal-visible > .grid > * {
+.m1-reveal-visible .m1-stagger > * {
   animation: m1-reveal-up 480ms var(--ease-editorial) both;
 }
 
-.m1-reveal-visible > .grid > :nth-child(2) {
+.m1-reveal-visible .m1-stagger > :nth-child(2) {
   animation-delay: 45ms;
 }
 
-.m1-reveal-visible > .grid > :nth-child(3) {
+.m1-reveal-visible .m1-stagger > :nth-child(3) {
   animation-delay: 90ms;
 }
 
-.m1-reveal-visible > .grid > :nth-child(4) {
+.m1-reveal-visible .m1-stagger > :nth-child(4) {
   animation-delay: 135ms;
 }
 
-.m1-reveal-visible > .grid > :nth-child(5) {
+.m1-reveal-visible .m1-stagger > :nth-child(5) {
   animation-delay: 180ms;
+}
+
+.m1-reveal-visible .m1-stagger > :nth-child(6) {
+  animation-delay: 225ms;
+}
+
+.m1-reveal-visible .m1-stagger > :nth-child(7) {
+  animation-delay: 270ms;
+}
+
+.m1-reveal-visible .m1-stagger > :nth-child(8) {
+  animation-delay: 315ms;
 }
 
 @keyframes m1-reveal-up {
@@ -224,6 +227,49 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.m1-text-reveal {
+  animation: m1-reveal-up 640ms var(--ease-editorial) both;
+}
+
+.m1-text-reveal-delay {
+  animation-delay: 90ms;
+}
+
+.m1-parallax-media {
+  transform: translate3d(0, var(--m1-parallax-y, 0px), 0) scale(1.04);
+}
+
+.m1-parallax-active {
+  will-change: transform;
+}
+
+.m1-reveal-visible .m1-card-image-reveal {
+  animation: m1-image-mask-reveal 680ms var(--ease-editorial) both;
+}
+
+.m1-image-reveal.m1-reveal-pending {
+  opacity: 0;
+  clip-path: inset(0 0 12% 0);
+  transform: scale(1.015);
+}
+
+.m1-image-reveal.m1-reveal-visible {
+  animation: m1-image-mask-reveal 680ms var(--ease-editorial) both;
+}
+
+@keyframes m1-image-mask-reveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 12% 0);
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
   }
 }
 
@@ -272,5 +318,15 @@ a[class*="cursor-pointer"]:active {
   .m1-reveal-pending {
     opacity: 1;
     transform: none;
+  }
+
+  .m1-image-reveal.m1-reveal-pending {
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+
+  .m1-parallax-media {
+    transform: none !important;
   }
 }

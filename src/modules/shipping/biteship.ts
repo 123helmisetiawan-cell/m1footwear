@@ -68,7 +68,7 @@ export async function fetchBiteshipRates(input: {
   const env = getServerEnv();
   if (!getIntegrationReadiness(env).biteship) {
     throw new ShippingServiceError(
-      "Layanan ongkir Biteship belum dikonfigurasi. Isi BITESHIP_API_KEY dan BITESHIP_ORIGIN_POSTAL_CODE di server.",
+      "Website ini dibuat untuk keperluan tugas dan belum terhubung ke layanan kurir asli, sehingga ongkos kirim belum bisa dihitung.",
       "BITESHIP_NOT_CONFIGURED",
       503
     );

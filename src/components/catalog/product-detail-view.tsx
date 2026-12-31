@@ -16,6 +16,7 @@ import { Modal } from "@/components/ui/modal";
 import { Price } from "@/components/ui/price";
 import { SizeChip } from "@/components/ui/size-chip";
 import { useToast } from "@/components/ui/toast";
+import { GsapReveal } from "@/components/motion/gsap-reveal";
 import { formatIdr } from "@/lib/currency";
 import type { CatalogProductDTO } from "@/modules/catalog/types";
 
@@ -104,25 +105,26 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
     try {
       const result = await addItem(selectedVariant.id, 1);
       if (result.ok) {
+        if (buyNow) {
+          router.push("/checkout");
+          return;
+        }
+
         notify({
           tone: "success",
           title: "Ditambahkan ke Keranjang",
           description: `${product.name} (${activeColorName}, EU ${selectedVariant.euSize})`,
         });
-        if (buyNow) router.push("/checkout");
         return;
       }
 
+      const databaseUnavailable =
+        result.code === "DATABASE_NOT_CONFIGURED" ||
+        result.code === "DATABASE_UNAVAILABLE";
       notify({
-        tone: result.code === "DATABASE_NOT_CONFIGURED" ? "warning" : "danger",
-        title:
-          result.code === "DATABASE_NOT_CONFIGURED"
-            ? "Layanan Belum Tersedia"
-            : "Gagal Menambahkan",
-        description:
-          result.code === "DATABASE_NOT_CONFIGURED"
-            ? "Layanan keranjang sedang tidak tersedia saat ini. Silakan coba beberapa saat lagi."
-            : result.message,
+        tone: databaseUnavailable ? "warning" : "danger",
+        title: databaseUnavailable ? "Layanan Keranjang Terganggu" : "Gagal Menambahkan",
+        description: result.message,
       });
     } catch {
       notify({
@@ -232,8 +234,11 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
       title: "Material & Konstruksi",
       content: (
         <div className="space-y-2">
-          <p>{product.material ?? "Material upper pilihan dengan sol ringan dan konstruksi presisi."}</p>
-          {product.construction ? <p>{product.construction}</p> : null}
+          {product.material?.trim() ? <p>{product.material.trim()}</p> : null}
+          {product.construction?.trim() ? <p>{product.construction.trim()}</p> : null}
+          {!product.material?.trim() && !product.construction?.trim() ? (
+            <p>Informasi material dan konstruksi belum tersedia untuk produk ini.</p>
+          ) : null}
         </div>
       ),
     },
@@ -242,8 +247,8 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
       title: "Perawatan Sepatu",
       content: (
         <p>
-          {product.careInstructions ??
-            "Bersihkan dengan kain lembap lembut dan keringkan di tempat teduh."}
+          {product.careInstructions?.trim() ||
+            "Informasi perawatan belum tersedia untuk produk ini."}
         </p>
       ),
     },
@@ -270,7 +275,7 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
       {/* Left: Multi-angle Gallery + Photo-first 3D slot */}
-      <div className="lg:col-span-7">
+      <GsapReveal className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
         {mainImage ? (
           <Product3DViewer
             modelUrl={product.hasModel3D ? product.model3DUrl : null}
@@ -310,6 +315,7 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
                   fill
                   sizes="120px"
                   className="object-cover"
+                  loading={index === 0 ? "eager" : "lazy"}
                 />
               </button>
             ))}
@@ -322,7 +328,7 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
             Klik tombol Lihat 3D 360° pada gambar untuk memutar model sepatu dari berbagai sudut.
           </div>
         ) : null}
-      </div>
+      </GsapReveal>
 
       {/* Right: Selection & Specs */}
       <div className="lg:col-span-5">
@@ -542,7 +548,7 @@ export function ProductDetailView({ product }: { product: CatalogProductDTO }) {
                     type="email"
                     value={restockEmail}
                     onChange={(e) => setRestockEmail(e.target.value)}
-                    placeholder="nama@domain.com"
+                    placeholder="Alamat email Anda"
                   />
                 </div>
                 <Button

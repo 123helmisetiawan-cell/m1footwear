@@ -186,7 +186,7 @@ export function DesignSystemShowcase() {
           <Badge variant="default">Default</Badge>
           <Badge variant="accent">New Arrival</Badge>
           <Badge variant="muted">Multi-Category</Badge>
-          <Badge variant="outline">EU 39–44</Badge>
+          <Badge variant="outline">Ukuran</Badge>
           <Badge variant="success">Tersedia</Badge>
           <Badge variant="warning">Menunggu Pembayaran</Badge>
           <Badge variant="danger">Stok Habis</Badge>

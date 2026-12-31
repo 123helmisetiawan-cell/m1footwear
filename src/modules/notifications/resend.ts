@@ -1,4 +1,4 @@
-import { getIntegrationReadiness, getServerEnv } from "@/lib/env";
+import { getServerEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
 
 export function escapeHtml(raw: string): string {
@@ -28,21 +28,26 @@ export async function sendTransactionalEmail(input: {
   text: string;
 }): Promise<EmailSendResult> {
   const env = getServerEnv();
-  if (!getIntegrationReadiness(env).resend) {
-    logger.warn("Pengiriman email dilewati karena RESEND_API_KEY belum diisi.", {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    const missing = [
+      ...(!env.RESEND_API_KEY ? ["RESEND_API_KEY"] : []),
+      ...(!env.EMAIL_FROM ? ["EMAIL_FROM"] : []),
+    ];
+    logger.warn("Pengiriman email dilewati karena konfigurasi Resend belum lengkap.", {
       subject: input.subject,
+      missing,
     });
     return {
       sent: false,
       skipped: true,
-      reason: "RESEND_API_KEY belum dikonfigurasi.",
+      reason: `Konfigurasi belum lengkap: ${missing.join(", ")}.`,
     };
   }
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY!}`,
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

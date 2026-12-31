@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useThreeDEligibility } from "@/components/motion/use-device-preferences";
+import { ScrollParallax } from "@/components/motion/scroll-parallax";
 import type { Product3DCanvasHandle } from "@/components/three/product-3d-canvas";
 import { ViewerErrorBoundary } from "@/components/three/viewer-error-boundary";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,7 @@ export interface Product3DViewerProps {
   accentHex?: string | null;
   aspectClassName?: string;
   enableScrollRotation?: boolean;
+  enableScrollParallax?: boolean;
   priorityPoster?: boolean;
   className?: string;
 }
@@ -57,6 +59,7 @@ export function Product3DViewer({
   accentHex,
   aspectClassName = "aspect-[3/4]",
   enableScrollRotation = false,
+  enableScrollParallax = false,
   priorityPoster = false,
   className,
 }: Product3DViewerProps) {
@@ -140,7 +143,7 @@ export function Product3DViewer({
     }
   };
 
-  const photoElement = (
+  const photo = (
     <Image
       src={posterUrl}
       alt={posterAlt}
@@ -149,6 +152,11 @@ export function Product3DViewer({
       sizes="(max-width: 1024px) 100vw, 58vw"
       className="object-cover"
     />
+  );
+  const photoElement = enableScrollParallax ? (
+    <ScrollParallax className="absolute inset-[-4%_0]">{photo}</ScrollParallax>
+  ) : (
+    photo
   );
 
   const show3DCanvas = hasValidModel && viewerActive && !viewerFailed;

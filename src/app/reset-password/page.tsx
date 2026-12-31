@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Field, Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 function ResetPasswordForm() {
@@ -22,8 +23,8 @@ function ResetPasswordForm() {
       setError("Token reset tidak ditemukan pada tautan.");
       return;
     }
-    if (newPassword.length < 10) {
-      setError("Kata sandi baru minimal 10 karakter.");
+    if (newPassword.length < 8) {
+      setError("Kata sandi baru minimal 8 karakter.");
       return;
     }
 
@@ -69,10 +70,9 @@ function ResetPasswordForm() {
       onSubmit={handleSubmit}
       className="mt-8 max-w-md space-y-5 border border-border bg-surface p-6 md:p-8"
     >
-      <Field id="rp-password" label="Kata Sandi Baru" required hint="Minimal 10 karakter.">
-        <Input
+      <Field id="rp-password" label="Kata Sandi Baru" required hint="Minimal 8 karakter.">
+        <PasswordInput
           id="rp-password"
-          type="password"
           autoComplete="new-password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}

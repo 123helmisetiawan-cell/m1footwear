@@ -261,75 +261,95 @@ export async function queryCatalog(
   const env = getServerEnv();
 
   if (!env.DATABASE_URL || Date.now() < catalogDbCooldownUntil) {
+    if (env.NODE_ENV === "production") {
+      const message = !env.DATABASE_URL
+        ? "Katalog tidak tersedia karena DATABASE_URL belum dikonfigurasi."
+        : "Katalog tidak tersedia karena koneksi database sedang dalam masa jeda.";
+      logger.error(message);
+      throw new Error(message);
+    }
+
     return filterAndSortPreviewProducts(PREVIEW_CATALOG_PRODUCTS, params);
   }
 
   try {
     const prisma = getPrisma();
-    const [categories, colors, sizes, rawProducts, completedSales] = await Promise.all([
-      prisma.category.findMany({
-        where: { isActive: true },
-        orderBy: { displayOrder: "asc" },
-        select: { id: true, name: true, slug: true, description: true, imageUrl: true },
-      }),
-      prisma.color.findMany({
-        orderBy: { sortOrder: "asc" },
-        select: { id: true, name: true, slug: true, hexCode: true },
-      }),
-      prisma.size.findMany({
-        orderBy: { sortOrder: "asc" },
-        select: {
-          id: true,
-          code: true,
-          euSize: true,
-          ukSize: true,
-          usSize: true,
-          footLengthMm: true,
-          sortOrder: true,
-        },
-      }),
-      prisma.product.findMany({
-        where: { isActive: true, isPublished: true },
-        include: {
-          category: {
-            select: { id: true, name: true, slug: true, description: true, imageUrl: true },
+    const page = Math.max(1, Math.floor(params.page ?? 1));
+    const pageSize = Math.min(24, Math.max(1, Math.floor(params.pageSize ?? DEFAULT_PAGE_SIZE)));
+    const skip = (page - 1) * pageSize;
+
+    const [categories, colors, sizes, rawProducts, completedSales, totalProducts] =
+      await Promise.all([
+        prisma.category.findMany({
+          where: { isActive: true },
+          orderBy: { displayOrder: "asc" },
+          select: { id: true, name: true, slug: true, description: true, imageUrl: true },
+        }),
+        prisma.color.findMany({
+          orderBy: { sortOrder: "asc" },
+          select: { id: true, name: true, slug: true, hexCode: true },
+        }),
+        prisma.size.findMany({
+          orderBy: { sortOrder: "asc" },
+          select: {
+            id: true,
+            code: true,
+            euSize: true,
+            ukSize: true,
+            usSize: true,
+            footLengthMm: true,
+            sortOrder: true,
           },
-          images: {
-            orderBy: { sortOrder: "asc" },
-            include: { color: { select: { slug: true } } },
-          },
-          models3D: {
-            where: { isActive: true },
-            select: { id: true, glbUrl: true },
-          },
-          variants: {
-            where: { isActive: true },
-            include: {
-              color: { select: { id: true, name: true, slug: true, hexCode: true } },
-              size: {
-                select: {
-                  id: true,
-                  code: true,
-                  euSize: true,
-                  ukSize: true,
-                  usSize: true,
-                  footLengthMm: true,
-                  sortOrder: true,
+        }),
+        prisma.product.findMany({
+          where: { isActive: true, isPublished: true },
+          include: {
+            category: {
+              select: { id: true, name: true, slug: true, description: true, imageUrl: true },
+            },
+            images: {
+              orderBy: { sortOrder: "asc" },
+              include: { color: { select: { slug: true } } },
+            },
+            models3D: {
+              where: { isActive: true },
+              select: { id: true, glbUrl: true },
+            },
+            variants: {
+              where: { isActive: true },
+              include: {
+                color: { select: { id: true, name: true, slug: true, hexCode: true } },
+                size: {
+                  select: {
+                    id: true,
+                    code: true,
+                    euSize: true,
+                    ukSize: true,
+                    usSize: true,
+                    footLengthMm: true,
+                    sortOrder: true,
+                  },
                 },
+                inventory: { select: { onHandQty: true, reservedQty: true } },
               },
-              inventory: { select: { onHandQty: true, reservedQty: true } },
             },
           },
-        },
-      }),
-      prisma.orderItem.groupBy({
-        by: ["productSlugSnapshot"],
-        where: {
-          order: { status: "SELESAI" },
-        },
-        _sum: { quantity: true },
-      }),
-    ]);
+          take: pageSize,
+          skip,
+          orderBy: { publishedAt: "desc" },
+        }),
+        prisma.orderItem.groupBy({
+          by: ["productSlugSnapshot"],
+          where: {
+            order: { status: "SELESAI" },
+          },
+          _sum: { quantity: true },
+        }),
+        prisma.product.aggregate({
+          where: { isActive: true, isPublished: true },
+          _count: true,
+        }),
+      ]);
 
     const soldBySlug = new Map<string, number>();
     for (const row of completedSales) {
@@ -348,8 +368,13 @@ export async function queryCatalog(
         null,
     }));
 
+    const totalCount = Math.min(totalProducts._count, filtered.totalCount);
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
     return {
       ...filtered,
+      totalCount,
+      totalPages,
       dataSource: "database",
       availableCategories: categoriesWithImages,
       availableColors: colors,
@@ -357,6 +382,12 @@ export async function queryCatalog(
     };
   } catch (error) {
     catalogDbCooldownUntil = Date.now() + 5000;
+    if (env.NODE_ENV === "production") {
+      logger.error("Database katalog tidak dapat dijangkau.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw error;
+    }
     logger.warn("Database katalog tidak dapat dijangkau; menggunakan katalog pratinjau.", {
       error: error instanceof Error ? error.message : String(error),
     });
@@ -369,23 +400,148 @@ export async function getProductBySlug(slug: string): Promise<{
   related: CatalogProductDTO[];
   dataSource: "database" | "preview-catalog";
 }> {
-  const result = await queryCatalog({ pageSize: 24 });
-  const product = result.items.find((item) => item.slug === slug) ?? null;
+  const env = getServerEnv();
 
-  if (!product) {
-    return { product: null, related: [], dataSource: result.dataSource };
+  if (!env.DATABASE_URL || Date.now() < catalogDbCooldownUntil) {
+    const result = await queryCatalog({ pageSize: 24 });
+    const product = result.items.find((item) => item.slug === slug) ?? null;
+
+    if (!product) {
+      return { product: null, related: [], dataSource: result.dataSource };
+    }
+
+    const related = result.items
+      .filter((item) => item.id !== product.id)
+      .sort((a, b) => {
+        const aSame = a.category.slug === product.category.slug ? 1 : 0;
+        const bSame = b.category.slug === product.category.slug ? 1 : 0;
+        return bSame - aSame;
+      })
+      .slice(0, 3);
+
+    return { product, related, dataSource: result.dataSource };
   }
 
-  const related = result.items
-    .filter((item) => item.id !== product.id)
-    .sort((a, b) => {
-      const aSame = a.category.slug === product.category.slug ? 1 : 0;
-      const bSame = b.category.slug === product.category.slug ? 1 : 0;
-      return bSame - aSame;
-    })
-    .slice(0, 3);
+  try {
+    const prisma = getPrisma();
+    const productRaw = await prisma.product.findUnique({
+      where: { slug, isActive: true, isPublished: true },
+      include: {
+        category: {
+          select: { id: true, name: true, slug: true, description: true, imageUrl: true },
+        },
+        images: {
+          orderBy: { sortOrder: "asc" },
+          include: { color: { select: { slug: true } } },
+        },
+        models3D: {
+          where: { isActive: true },
+          select: { id: true, glbUrl: true },
+        },
+        variants: {
+          where: { isActive: true },
+          include: {
+            color: { select: { id: true, name: true, slug: true, hexCode: true } },
+            size: {
+              select: {
+                id: true,
+                code: true,
+                euSize: true,
+                ukSize: true,
+                usSize: true,
+                footLengthMm: true,
+                sortOrder: true,
+              },
+            },
+            inventory: { select: { onHandQty: true, reservedQty: true } },
+          },
+        },
+      },
+    });
 
-  return { product, related, dataSource: result.dataSource };
+    if (!productRaw) {
+      return { product: null, related: [], dataSource: "database" };
+    }
+
+    const productDto = mapPrismaProductToDTO(
+      productRaw,
+      0
+    );
+
+    const relatedRaw = await prisma.product.findMany({
+      where: {
+        slug: { not: slug },
+        isActive: true,
+        isPublished: true,
+        categoryId: productRaw.categoryId,
+      },
+      include: {
+        category: {
+          select: { id: true, name: true, slug: true, description: true, imageUrl: true },
+        },
+        images: {
+          orderBy: { sortOrder: "asc" },
+          include: { color: { select: { slug: true } } },
+        },
+        models3D: {
+          where: { isActive: true },
+          select: { id: true, glbUrl: true },
+        },
+        variants: {
+          where: { isActive: true },
+          include: {
+            color: { select: { id: true, name: true, slug: true, hexCode: true } },
+            size: {
+              select: {
+                id: true,
+                code: true,
+                euSize: true,
+                ukSize: true,
+                usSize: true,
+                footLengthMm: true,
+                sortOrder: true,
+              },
+            },
+            inventory: { select: { onHandQty: true, reservedQty: true } },
+          },
+        },
+      },
+      take: 3,
+      orderBy: { publishedAt: "desc" },
+    });
+
+    const related = relatedRaw.map((p) => mapPrismaProductToDTO(p, 0));
+
+    return { product: productDto, related, dataSource: "database" };
+  } catch (error) {
+    catalogDbCooldownUntil = Date.now() + 5000;
+    if (env.NODE_ENV === "production") {
+      logger.error("Database produk tidak dapat dijangkau.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw error;
+    }
+    logger.warn("Database produk tidak dapat dijangkau; menggunakan katalog pratinjau.", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    const result = await queryCatalog({ pageSize: 24 });
+    const product = result.items.find((item) => item.slug === slug) ?? null;
+
+    if (!product) {
+      return { product: null, related: [], dataSource: result.dataSource };
+    }
+
+    const related = result.items
+      .filter((item) => item.id !== product.id)
+      .sort((a, b) => {
+        const aSame = a.category.slug === product.category.slug ? 1 : 0;
+        const bSame = b.category.slug === product.category.slug ? 1 : 0;
+        return bSame - aSame;
+      })
+      .slice(0, 3);
+
+    return { product, related, dataSource: result.dataSource };
+  }
 }
 
 export async function getHomepageCollections() {
@@ -415,7 +571,7 @@ export async function getHomepageCollections() {
 
 export async function searchSuggest(query: string, limit = 6) {
   const q = query.trim().toLowerCase();
-  if (!q) return { items: [], dataSource: "preview-catalog" as const };
+  if (!q) return { items: [], dataSource: "database" as const };
 
   const result = await queryCatalog({ q, pageSize: limit });
   return {

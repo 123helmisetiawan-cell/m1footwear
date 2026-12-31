@@ -26,11 +26,11 @@ function createAuthInstance() {
     database: prismaAdapter(getPrisma(), {
       provider: "mysql",
     }),
-    emailAndPassword: {
-      enabled: true,
-      autoSignIn: false,
-      minPasswordLength: 10,
-      maxPasswordLength: 128,
+      emailAndPassword: {
+        enabled: true,
+        autoSignIn: false,
+        minPasswordLength: 8,
+        maxPasswordLength: 128,
       async sendResetPassword({ user, url }) {
         const email = buildPasswordResetEmail({
           recipientName: user.name || "Pelanggan M1",
@@ -69,8 +69,8 @@ function createAuthInstance() {
       },
     },
     session: {
-      expiresIn: 60 * 60 * 24 * 7, // 7 hari
-      updateAge: 60 * 60 * 24, // refresh tiap 1 hari
+      expiresIn: 30 * 60, // 30 menit idle timeout (otomatis berakhir jika tidak beraktivitas)
+      updateAge: 5 * 60, // refresh tiap 5 menit saat masih beraktivitas
       cookieCache: {
         enabled: true,
         maxAge: 60 * 5,
@@ -84,7 +84,14 @@ function createAuthInstance() {
         secure: env.NODE_ENV === "production",
       },
     },
-    trustedOrigins: [baseURL, env.APP_URL],
+    trustedOrigins: [
+      baseURL,
+      env.APP_URL,
+      "http://192.168.18.127:3000",
+      "http://localhost:3000",
+      // Izinkan akses dari jaringan lokal (dev/mobile testing)
+      ...(env.NODE_ENV === "development" ? ["*"] : []),
+    ].filter(Boolean),
     plugins: [nextCookies()],
   });
 }

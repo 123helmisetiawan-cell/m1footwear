@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: CatalogProductDTO }) {
         href={`/produk/${product.slug}`}
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <CardMedia ratio="3/4">
+        <CardMedia ratio="3/4" className="m1-card-image-reveal">
           {primaryImage ? (
             <>
               <Image
@@ -35,6 +35,7 @@ export function ProductCard({ product }: { product: CatalogProductDTO }) {
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className="m1-product-card-image object-cover transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-editorial)] group-hover:opacity-95"
+                loading="lazy"
               />
               {secondaryImage ? (
                 <Image
@@ -43,6 +44,8 @@ export function ProductCard({ product }: { product: CatalogProductDTO }) {
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className="m1-product-card-image object-cover opacity-0 transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-editorial)] group-hover:opacity-100"
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : null}
             </>

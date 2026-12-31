@@ -12,7 +12,7 @@ const imageSchema = z.object({
   angle: z.string().trim().max(80).nullable().optional(),
   colorId: z.string().cuid().nullable().optional(),
   isPrimary: z.boolean().default(false),
-  sortOrder: z.number().int().min(0).max(999).default(0),
+  sortOrder: z.number().int().min(1).max(999).default(1),
 });
 
 export async function POST(

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveCartOwner } from "@/lib/cart-owner";
 import { getIntegrationReadiness } from "@/lib/env";
+import { logger } from "@/lib/logger";
+import { isDatabaseUnavailableError } from "@/lib/prisma-errors";
 import { addCartItem, CartError } from "@/modules/cart/service";
 
 const addItemSchema = z.object({
@@ -57,6 +59,19 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: error.message, code: error.code },
         { status: error.statusCode }
+      );
+    }
+    if (isDatabaseUnavailableError(error)) {
+      logger.error("Database tidak tersedia saat menambahkan item ke keranjang.", {
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+      return NextResponse.json(
+        {
+          error:
+            "Layanan keranjang sementara tidak dapat terhubung ke database. Silakan coba kembali setelah koneksi pulih.",
+          code: "DATABASE_UNAVAILABLE",
+        },
+        { status: 503 }
       );
     }
     return NextResponse.json(

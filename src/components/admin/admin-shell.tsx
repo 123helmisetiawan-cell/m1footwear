@@ -25,7 +25,7 @@ const ADMIN_NAVIGATION = [
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, refetch: refetchSession } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -37,13 +37,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   async function handleSignOut() {
     setSignOutError(null);
     try {
-      const result = await authClient.signOut();
-      if (result.error) {
-        setSignOutError(result.error.message ?? "Gagal keluar dari akun admin.");
-        return;
-      }
-      router.replace("/masuk");
-      router.refresh();
+       const result = await authClient.signOut();
+       if (result.error) {
+         setSignOutError(result.error.message ?? "Gagal keluar dari akun admin.");
+         return;
+       }
+       await refetchSession();
+       window.location.href = "/masuk";
     } catch {
       setSignOutError("Gagal keluar dari akun admin. Silakan coba lagi.");
     }

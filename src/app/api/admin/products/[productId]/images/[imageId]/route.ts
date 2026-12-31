@@ -13,7 +13,7 @@ const imageUpdateSchema = z.object({
   angle: z.string().trim().max(80).nullable().optional(),
   colorId: z.string().cuid().nullable().optional(),
   isPrimary: z.boolean().optional(),
-  sortOrder: z.number().int().min(0).max(999).optional(),
+    sortOrder: z.number().int().min(1).max(999).optional(),
 });
 
 export async function PATCH(

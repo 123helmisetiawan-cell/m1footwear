@@ -48,7 +48,7 @@ export const serverEnvSchema = z.object({
 
   // Resend Email (Tahap 5/6)
   RESEND_API_KEY: optionalString,
-  EMAIL_FROM: z.string().min(3).default("M1 Footwear <noreply@example.com>"),
+  EMAIL_FROM: optionalString,
 
   // Optional Redis
   REDIS_URL: optionalUrl,
@@ -97,6 +97,7 @@ export function validateProductionSecrets(env: ServerEnv): string[] {
   if (!env.BETTER_AUTH_URL) missing.push("BETTER_AUTH_URL");
   if (!env.CRON_SECRET) missing.push("CRON_SECRET");
   if (!env.TOKEN_HASH_SECRET) missing.push("TOKEN_HASH_SECRET");
+  if (env.RESEND_API_KEY && !env.EMAIL_FROM) missing.push("EMAIL_FROM");
   return missing;
 }
 
@@ -122,7 +123,7 @@ export function getIntegrationReadiness(env: ServerEnv = getServerEnv()) {
     auth: Boolean(env.BETTER_AUTH_SECRET && env.DATABASE_URL),
     midtrans: Boolean(env.MIDTRANS_SERVER_KEY && env.MIDTRANS_CLIENT_KEY),
     biteship: Boolean(env.BITESHIP_API_KEY && env.BITESHIP_ORIGIN_POSTAL_CODE),
-    resend: Boolean(env.RESEND_API_KEY),
+    resend: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
     redis: Boolean(env.REDIS_URL),
     storage: Boolean(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY),
     cron: Boolean(env.CRON_SECRET),

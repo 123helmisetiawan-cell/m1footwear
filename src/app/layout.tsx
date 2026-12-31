@@ -21,12 +21,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "M1 Footwear — Sepatu Editorial Modern Indonesia",
+    default: "M1 Footwear — Katalog Sepatu",
     template: "%s | M1 Footwear",
   },
   description:
-    "Platform e-commerce resmi M1 Footwear. Sneakers, formal, dan running minimalis berkualitas untuk pemuda Indonesia.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    "Jelajahi katalog sneakers, formal, dan running M1 Footwear. Lihat harga, pilihan varian, dan ketersediaan produk.",
+   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+   icons: {
+     icon: "/favicon.svg",
+     shortcut: "/favicon.svg",
+   },
   alternates: {
     canonical: "/",
   },
@@ -34,9 +38,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "id_ID",
     siteName: "M1 Footwear",
-    title: "M1 Footwear — Sepatu Editorial Modern Indonesia",
+    title: "M1 Footwear — Katalog Sepatu",
     description:
-      "Siluet minimalis, konstruksi disiplin, dan kenyamanan sehari-hari dalam rentang Rp 200.000 – Rp 500.000.",
+      "Jelajahi katalog sneakers, formal, dan running M1 Footwear.",
   },
 };
 

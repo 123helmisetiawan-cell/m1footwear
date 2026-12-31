@@ -136,7 +136,7 @@ export function CheckoutPageClient() {
     setSubmitError(null);
 
     if (!selectedRate) {
-      setSubmitError("Cek dan pilih layanan pengiriman terlebih dahulu.");
+      setSubmitError("Tidak ada transaksi atau pengiriman barang sungguhan.");
       return;
     }
 
@@ -283,7 +283,7 @@ export function CheckoutPageClient() {
                 type="email"
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
-                placeholder="nama@domain.com"
+                placeholder="Alamat email Anda"
               />
             </Field>
           </div>

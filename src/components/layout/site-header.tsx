@@ -77,24 +77,38 @@ export function SiteHeader() {
   const [cartOpen, setCartOpen] = useState(false);
   const lastScrollY = useRef(0);
   const frameRequested = useRef(false);
+  const scrollProgressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
     const updateScrollState = () => {
       const currentY = window.scrollY;
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        scrollableHeight > 0
+          ? Math.max(0, Math.min(currentY / scrollableHeight, 1))
+          : 0;
       const delta = currentY - lastScrollY.current;
+      const isMobileViewport = window.matchMedia("(max-width: 1023px)").matches;
 
+      scrollProgressRef.current?.style.setProperty(
+        "transform",
+        `scaleX(${progress})`
+      );
       setScrolled(currentY > 12);
       if (currentY < 48) {
         setHeaderHidden(false);
-      } else if (Math.abs(delta) > 6) {
+      } else if (!isMobileViewport && Math.abs(delta) > 6) {
         setHeaderHidden(delta > 0);
       }
 
       lastScrollY.current = currentY;
       frameRequested.current = false;
     };
+
+    updateScrollState();
 
     const onScroll = () => {
       if (frameRequested.current) return;
@@ -108,11 +122,18 @@ export function SiteHeader() {
 
   return (
     <>
+      <span
+        ref={scrollProgressRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-accent"
+      />
       <header
         onFocusCapture={() => setHeaderHidden(false)}
         className={cn(
-          "sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md transition-[background-color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-editorial)]",
-          scrolled ? "border-border shadow-[var(--shadow-subtle)]" : "border-border-muted",
+          "sticky top-0 z-40 border-b bg-background/75 backdrop-blur-md transition-[background-color,border-color,box-shadow,transform] duration-300 ease-[var(--ease-editorial)]",
+          scrolled
+            ? "border-border bg-background/95 shadow-[var(--shadow-subtle)]"
+            : "border-border-muted bg-background/75",
           headerHidden ? "-translate-y-full" : "translate-y-0"
         )}
       >
@@ -255,6 +276,7 @@ export function SiteHeader() {
                       fill
                       sizes="64px"
                       className="object-cover"
+                      loading="lazy"
                     />
                   ) : null}
                 </div>

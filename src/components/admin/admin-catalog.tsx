@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea, Checkbox } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
@@ -307,6 +307,7 @@ export function AdminCatalog() {
       >
         {imageProduct ? (
           <ImageManager
+            key={imageProduct.id}
             product={imageProduct}
             colors={data.colors}
             editingImage={editingImage}
@@ -314,9 +315,6 @@ export function AdminCatalog() {
             onChanged={async () => {
               setEditingImage(null);
               await loadCatalog();
-              const refreshed = await fetch("/api/admin/catalog", { cache: "no-store" }).then((response) => response.json());
-              const refreshedProduct = refreshed.products?.find((product: AdminProduct) => product.id === imageProduct.id);
-              if (refreshedProduct) setImageProduct(refreshedProduct);
             }}
           />
         ) : null}
@@ -340,6 +338,13 @@ function ImageManager({
 }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (editingImage && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [editingImage]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -408,10 +413,17 @@ function ImageManager({
 
   async function removeImage(image: AdminProductImage) {
     if (!window.confirm("Hapus foto ini?")) return;
-    const response = await fetch(`/api/admin/products/${product.id}/images/${image.id}`, { method: "DELETE" });
-    const payload = await response.json();
-    if (!response.ok) setMessage(payload.error ?? "Gagal menghapus foto.");
-    else await onChanged();
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}/images/${image.id}`, { method: "DELETE" });
+      const payload = await response.json();
+      if (!response.ok) {
+        setMessage(payload.error ?? "Gagal menghapus foto.");
+        return;
+      }
+      await onChanged();
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : "Gagal menghapus foto.");
+    }
   }
 
   return (
@@ -426,15 +438,15 @@ function ImageManager({
               <p className="text-xs text-muted">{image.altText}</p>
               {image.isPrimary ? <p className="text-[10px] font-semibold uppercase text-accent">Foto utama</p> : null}
               <div className="flex gap-2">
-                <Button variant="secondary" size="sm" onClick={() => onStartEdit(image)}>Edit</Button>
-                <Button variant="secondary" size="sm" className="text-danger" onClick={() => void removeImage(image)}>Hapus</Button>
+                <Button variant="secondary" size="sm" type="button" onClick={() => onStartEdit(image)}>Edit</Button>
+                <Button variant="secondary" size="sm" className="text-danger" type="button" onClick={() => removeImage(image)}>Hapus</Button>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      <form onSubmit={(event) => void save(event)} className="grid gap-4 border-t border-border pt-5 md:grid-cols-2">
+      <form ref={formRef} key={editingImage?.id ?? "new"} onSubmit={(event) => void save(event)} className="grid gap-4 border-t border-border pt-5 md:grid-cols-2">
         <Field id="image-url" label="URL Foto" hint="Gunakan URL eksternal atau unggah file di bawah.">
           <Input id="image-url" name="url" defaultValue={editingImage?.url.startsWith("/uploads/") ? "" : editingImage?.url ?? ""} placeholder="https://..." />
         </Field>
@@ -456,7 +468,7 @@ function ImageManager({
           </Select>
         </Field>
         <Field id="image-sort" label="Urutan">
-          <Input id="image-sort" name="sortOrder" type="number" min="0" defaultValue={editingImage?.sortOrder ?? 0} />
+          <Input id="image-sort" name="sortOrder" type="number" min="1" defaultValue={editingImage?.sortOrder ?? 1} />
         </Field>
         <div className="md:col-span-2">
           <Checkbox id="image-primary" name="isPrimary" defaultChecked={editingImage?.isPrimary ?? false} label="Jadikan foto utama" />

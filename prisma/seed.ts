@@ -3,6 +3,7 @@
  * Jangan menjalankan data dummy ini pada database produksi.
  */
 import "dotenv/config";
+import { randomBytes, randomUUID, scrypt } from "node:crypto";
 import { getPrisma } from "../src/lib/prisma";
 import {
   PERMISSIONS,
@@ -11,6 +12,36 @@ import {
   type RoleKey,
 } from "../src/lib/permissions";
 import { PREVIEW_CATALOG_PRODUCTS } from "../src/modules/catalog/seed-data";
+
+function hashPassword(password: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const salt = randomBytes(16).toString("hex");
+    scrypt(password.normalize("NFKC"), salt, 64, {
+      N: 16384,
+      r: 16,
+      p: 1,
+      maxmem: 128 * 16384 * 16 * 2,
+    }, (err, key) => {
+      if (err) reject(err);
+      else resolve(`${salt}:${key.toString("hex")}`);
+    });
+  });
+}
+
+const ADMIN_USERS = [
+  {
+    email: "admin@gmail.com",
+    name: "Administrator",
+    roleKey: "ADMIN",
+    password: "password123",
+  },
+  {
+    email: "superadmin@gmail.com",
+    name: "Super Administrator",
+    roleKey: "SUPER_ADMIN",
+    password: "password123",
+  },
+];
 
 const ROLE_DESCRIPTIONS: Record<RoleKey, { name: string; description: string }> = {
   CUSTOMER: {
@@ -74,6 +105,7 @@ async function main() {
   }
 
   console.info("Menyemai role RBAC...");
+  const roleMap = new Map<string, string>();
   for (const roleKey of ROLE_KEYS) {
     const meta = ROLE_DESCRIPTIONS[roleKey];
     const role = await prisma.role.upsert({
@@ -86,6 +118,7 @@ async function main() {
         isSystem: true,
       },
     });
+    roleMap.set(roleKey, role.id);
 
     for (const permKey of ROLE_PERMISSION_MATRIX[roleKey]) {
       const permissionId = permissionMap.get(permKey);
@@ -104,6 +137,51 @@ async function main() {
         },
       });
     }
+  }
+
+  console.info("Menyemai akun admin & super admin...");
+  for (const au of ADMIN_USERS) {
+    const roleId = roleMap.get(au.roleKey);
+    if (!roleId) continue;
+
+    const passwordHash = await hashPassword(au.password);
+
+    const user = await prisma.user.upsert({
+      where: { email: au.email },
+      update: {
+        name: au.name,
+        roleKey: au.roleKey,
+        roleId,
+        emailVerified: true,
+      },
+      create: {
+        id: randomUUID(),
+        email: au.email,
+        name: au.name,
+        roleKey: au.roleKey,
+        roleId,
+        emailVerified: true,
+      },
+    });
+
+    await prisma.account.upsert({
+      where: {
+        providerId_accountId: {
+          providerId: "credential",
+          accountId: user.id,
+        },
+      },
+      update: {
+        password: passwordHash,
+      },
+      create: {
+        id: randomUUID(),
+        userId: user.id,
+        providerId: "credential",
+        accountId: user.id,
+        password: passwordHash,
+      },
+    });
   }
 
   console.info("Menyemai kategori, warna, dan ukuran dasar M1...");

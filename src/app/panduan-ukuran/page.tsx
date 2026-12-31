@@ -34,7 +34,7 @@ export default function PanduanUkuranPage() {
           as="h1"
           eyebrow="Bantuan Ukuran"
           title="Panduan Ukuran M1 Footwear"
-          lead="Gunakan kalkulator di bawah ini atau cocokkan hasil pengukuran kaki Anda dengan tabel konversi EU, UK, US, dan milimeter."
+          lead="Gunakan kalkulator dan tabel sebagai panduan awal. Ketersediaan ukuran dapat berbeda pada setiap produk; periksa pilihan varian di halaman produk sebelum memesan."
         />
       </div>
 
