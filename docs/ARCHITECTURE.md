@@ -27,7 +27,7 @@ d:\TUGAS-WEB/
 │   │   │   ├── auth/[...all]/route.ts          # Handler Better Auth
 │   │   │   ├── health/route.ts                 # Endpoint healthcheck
 │   │   │   └── internal/cron/
-│   │   │       └── release-expired-reservations/route.ts  # Vercel Cron HTTP trigger
+│   │   │       └── release-expired-reservations/route.ts  # HTTP trigger untuk job reservasi
 │   │   ├── globals.css          # Design tokens Tailwind v4 & base style M1
 │   │   ├── layout.tsx           # Root layout dengan metadata & font tokens
 │   │   └── page.tsx             # Landing status fondasi Tahap 1 (sementara)
@@ -60,12 +60,13 @@ d:\TUGAS-WEB/
 - **Pembayaran Terlambat (Late Payment)**: jika webhook `settlement` masuk setelah reservasi kedaluwarsa, sistem mencoba mengalokasikan ulang stok di dalam transaksi; jika stok masih tersedia pesanan diproses (`DIPROSES_SETELAH_KEDALUWARSA`), jika habis pesanan ditandai `PERLU_REFUND`.
 - **Guest Order Tracking**: tamu tidak perlu login; akses pesanan menggunakan token kriptografis yang dikirim ke email, sedangkan database hanya menyimpan hash SHA-256 HMAC (`guestAccessTokenHash`).
 
-## 4. Dual-Mode Worker (VPS & Vercel)
+## 4. Worker & Penjadwalan Job
 
 Logika job (mis. `releaseExpiredReservations`) ditulis sekali di `src/lib/worker/jobs.ts`:
 
 - **Mode VPS (`WORKER_MODE=vps-worker`)**: jalankan proses long-running via `pnpm worker` (PM2/systemd/Docker) dengan interval `WORKER_POLL_INTERVAL_MS`.
-- **Mode Vercel (`WORKER_MODE=vercel-cron`)**: jadwalkan `vercel.json` memanggil `POST /api/internal/cron/release-expired-reservations` dengan header `Authorization: Bearer <CRON_SECRET>` yang diverifikasi secara timing-safe.
+- **Vercel Hobby**: jangan daftarkan job ini di `vercel.json`, karena paket Hobby hanya mendukung cron paling banyak sekali sehari. Reservasi pembayaran berumur 30 menit, jadi jalankan job kira-kira setiap 5 menit memakai worker VPS atau penjadwal eksternal yang memanggil `GET`/`POST /api/internal/cron/release-expired-reservations` dengan header `Authorization: Bearer <CRON_SECRET>`. Simpan secret sebagai rahasia di penjadwal, bukan di URL.
+- Endpoint tetap tersedia dan memverifikasi `CRON_SECRET` secara timing-safe; konfigurasi `vercel.json` yang kosong mencegah Vercel mendaftarkan cron yang tidak didukung paket Hobby.
 
 Setiap eksekusi job dicatat ke tabel `JobExecutionLog` untuk observabilitas.
 

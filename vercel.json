@@ -1,8 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/internal/cron/release-expired-reservations",
-      "schedule": "*/5 * * * *"
-    }
-  ]
-}
+{}
