@@ -28,17 +28,20 @@ function buildMariaDbConfig(connectionString: string, connectionLimit: number) {
   }
 
   return {
-    host: parsed.hostname || "localhost",
-    port: parsed.port ? Number(parsed.port) : 3306,
-    user: decodeURIComponent(parsed.username || "root"),
-    password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
-    database,
-    connectionLimit,
-    connectTimeout: 1000,
-    acquireTimeout: 1500,
-    initializationTimeout: 1500,
-    allowPublicKeyRetrieval: true,
-  };
+  host: parsed.hostname || "localhost",
+  port: parsed.port ? Number(parsed.port) : 3306,
+  user: decodeURIComponent(parsed.username || "root"),
+  password: parsed.password
+    ? decodeURIComponent(parsed.password)
+    : undefined,
+  database,
+  connectionLimit,
+  connectTimeout: 10000,
+  acquireTimeout: 10000,
+  initializationTimeout: 10000,
+  allowPublicKeyRetrieval: true,
+  ssl: true,
+};
 }
 
 function createPrismaClient(): PrismaClient {
